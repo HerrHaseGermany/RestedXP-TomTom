@@ -52,7 +52,7 @@ If you want to verify it’s working:
 - `/rxptomtom manager` opens or closes the Waypoint Manager.
 - `/rxptomtom options` opens the addon settings, including minimap button visibility.
 
-If you manually delete the TomTom waypoint, the addon will recreate it automatically.
+If you manually remove the TomTom waypoint, it stays removed until RestedXP moves to its next target or you choose **Resume RXP navigation**.
 
 ### Resume RXP navigation
 

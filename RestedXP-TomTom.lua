@@ -18,6 +18,8 @@ local rxpHooked = false
 local lastElementSignature
 local tomtomHooked
 local navigationPaused = false
+-- The target whose waypoint the player removed; it stays off until RXP moves on.
+local dismissedTarget
 local noForeignWaypointsSince
 local lastNavigationCheck = -math.huge
 local restoreArrow = false
@@ -402,6 +404,8 @@ local function addTomTomWaypointFromElement(tomtom, element, opts)
         world = false,
         persistent = false,
         silent = true,
+        -- Arriving must not remove it, so a missing waypoint always means the player removed it.
+        cleardistance = 0,
     }
     local db = getConfig()
     waypointOpts.minimap = db.showMinimap and true or false
@@ -445,6 +449,10 @@ local function setTomTomFromCurrentArrow()
     navigationPaused = false
     noForeignWaypointsSince = nil
     restoreArrow = true
+    dismissedTarget = nil
+    if currentWaypointUid and not isTomTomWaypointValid(tomtom, currentWaypointUid) then
+        clearTomTomWaypoints(tomtom)
+    end
     tick()
 end
 
@@ -710,6 +718,18 @@ tick = function()
         clearStepWaypoint(tomtom, currentStepKey)
     end
     currentStepKey = stepKey
+
+    local target = (stepKey or "") .. "|" .. signature
+    if lastElementSignature == signature and currentWaypointUid
+        and not isTomTomWaypointValid(tomtom, currentWaypointUid) then
+        dismissedTarget = target
+        clearTomTomWaypoints(tomtom)
+        currentOptionsKey = optionsKey
+    end
+    if dismissedTarget == target then
+        return
+    end
+    dismissedTarget = nil
 
     -- Avoid churn when the element hasn't materially changed.
     if lastElementSignature and lastElementSignature == signature and currentWaypointUid
