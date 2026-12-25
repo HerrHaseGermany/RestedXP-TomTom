@@ -106,7 +106,15 @@ assert(TomTom.active and TomTom.active.title == "RXP Step 2", "resume the CURREN
 local resumed = TomTom.active
 TomTom:RemoveWaypoint(resumed)
 advance(0.25)
-assert(TomTom.active ~= resumed and TomTom:IsValidWaypoint(TomTom.active), "recreate a deleted RXP waypoint")
+assert(not TomTom:IsValidWaypoint(TomTom.active), "a removed RXP waypoint stays removed")
+advance(1)
+assert(not TomTom:IsValidWaypoint(TomTom.active), "and is not added again later")
+RXPG_ARROW.element = { zone = 1, x = 26, y = 36, step = { index = 3 } }
+advance(0.25)
+assert(TomTom:IsValidWaypoint(TomTom.active) and TomTom.active.title == "RXP Step 3", "the next RXP target returns")
+TomTom:RemoveWaypoint(TomTom.active)
+RXPTOMTOM_SetCurrentWaypoint()
+assert(TomTom:IsValidWaypoint(TomTom.active), "an explicit resume brings a removed target back")
 
 local c = TomTom:AddWaypoint(1, 0.8, 0.9, { title = "C", crazy = true })
 local d = TomTom:AddWaypoint(2, 0.2, 0.3, { title = "D" })
